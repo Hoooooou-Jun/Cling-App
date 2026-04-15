@@ -1,3 +1,6 @@
+import 'reflect-metadata';
+import '@shared/di/container';
+
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack } from 'expo-router';
 import { useColorScheme } from 'react-native';
