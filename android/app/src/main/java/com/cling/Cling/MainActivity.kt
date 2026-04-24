@@ -1,4 +1,4 @@
-package com.anonymous.Cling
+package com.cling.Cling
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

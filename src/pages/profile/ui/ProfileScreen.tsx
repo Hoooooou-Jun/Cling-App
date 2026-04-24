@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useMemo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useRideHistoryStore } from "@features/ride-tracking";
 import { textStyles } from "@shared/constants/font";
+import { homeStyles } from "../../home/ui/styles";
 import { profileStyles } from "./styles";
 
 const QUICK_ACTIONS = [
@@ -24,40 +24,101 @@ const QUICK_ACTIONS = [
   { icon: "settings", label: "환경 설정", description: "계정 · 앱 설정 변경" },
 ] as const;
 
+function parseDurationToSeconds(duration: string): number {
+  const parts = duration.split(":").map(Number);
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return 0;
+}
+
+function getRideSeconds(r: { durationSeconds?: number; duration: string }): number {
+  if (r.durationSeconds && r.durationSeconds > 0) return r.durationSeconds;
+  return parseDurationToSeconds(r.duration);
+}
+
+function formatHoursMinutes(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  if (hours > 0) return `${hours}시간 ${mins}분`;
+  return `${mins}분`;
+}
+
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const history = useRideHistoryStore((state) => state.history);
+
+  // 최근 30일 통계 계산
+  const stats30d = useMemo(() => {
+    const now = Date.now();
+    const thirtyDaysAgo = now - 30 * 86400000;
+    const recent = history.filter(
+      (r) => (r.timestamp ?? 0) >= thirtyDaysAgo,
+    );
+
+    const totalDistance = recent.reduce((s, r) => s + r.distance, 0);
+    const totalSeconds = recent.reduce(
+      (s, r) => s + getRideSeconds(r),
+      0,
+    );
+    // 거리 가중 평균 속도
+    const avgSpeed =
+      totalDistance > 0
+        ? recent.reduce((s, r) => s + r.averageSpeed * r.distance, 0) /
+          totalDistance
+        : 0;
+    const totalElevation = recent.reduce(
+      (s, r) => s + (r.elevationGain ?? 0),
+      0,
+    );
+
+    return {
+      distance: `${totalDistance.toFixed(1)} km`,
+      time: formatHoursMinutes(totalSeconds),
+      avgSpeed: `${avgSpeed.toFixed(1)} km/h`,
+      elevation: `${totalElevation.toLocaleString()} m`,
+      rideCount: recent.length,
+    };
+  }, [history]);
 
   return (
-    <SafeAreaView
-      style={[profileStyles.screen, { paddingTop: Math.max(insets.top, 16) }]}
-    >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={profileStyles.content}
-      >
-        <View style={profileStyles.headerRow}>
+    <View style={profileStyles.screen}>
+      <View style={{ height: insets.top, backgroundColor: "#F5F6F8" }} />
+
+      {/* 홈화면 동일 스타일 헤더 */}
+      <View style={profileStyles.headerSection}>
+        <Text style={[textStyles.h2, { color: "#11181C" }]}>마이페이지</Text>
+        <View style={profileStyles.headerActions}>
           <Pressable
-            style={profileStyles.backButton}
+            style={homeStyles.headerIcon}
+            accessibilityLabel="검색"
             accessibilityRole="button"
+          >
+            <Ionicons name="search-outline" size={20} color="#11181C" />
+          </Pressable>
+          <Pressable
+            style={homeStyles.headerIcon}
+            accessibilityLabel="알림"
+            accessibilityRole="button"
+          >
+            <Ionicons name="notifications-outline" size={20} color="#11181C" />
+          </Pressable>
+          <Pressable
+            style={[homeStyles.headerIcon, homeStyles.avatar]}
             accessibilityLabel="홈으로 돌아가기"
+            accessibilityRole="button"
             onPress={() => router.back()}
           >
             <Ionicons name="chevron-back" size={20} color="#0B1F44" />
           </Pressable>
-          <View>
-            <Text style={[textStyles.h3, { color: "#0B1F44" }]}>
-              마이페이지
-            </Text>
-            <Text
-              style={[textStyles.caption, { color: "#4B5C7A", marginTop: 4 }]}
-            >
-              프로필과 라이딩 데이터를 관리해요
-            </Text>
-          </View>
         </View>
+      </View>
 
-        <View>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={profileStyles.content}
+      >
+        <View style={profileStyles.profileMain}>
           <View style={profileStyles.avatarWrapper}>
             <Ionicons name="person" size={38} color="#0B1F44" />
           </View>
@@ -79,7 +140,7 @@ export default function ProfileScreen() {
             </View>
             <View style={profileStyles.tagPill}>
               <Text style={[textStyles.caption, { color: "#0B1F44" }]}>
-                FTP 235W
+                총 {stats30d.rideCount}회 주행
               </Text>
             </View>
           </View>
@@ -90,12 +151,28 @@ export default function ProfileScreen() {
             최근 30일
           </Text>
           <View style={profileStyles.statsRow}>
-            <StatBlock label="거리" value="312 km" icon="map" />
-            <StatBlock label="주행 시간" value="12시간 45분" icon="time" />
+            <StatBlock
+              label="거리"
+              value={stats30d.distance}
+              icon="map"
+            />
+            <StatBlock
+              label="주행 시간"
+              value={stats30d.time}
+              icon="time"
+            />
           </View>
           <View style={profileStyles.statsRow}>
-            <StatBlock label="평균 속도" value="25.6 km/h" icon="speedometer" />
-            <StatBlock label="획득 고도" value="2,480 m" icon="trending-up" />
+            <StatBlock
+              label="평균 속도"
+              value={stats30d.avgSpeed}
+              icon="speedometer"
+            />
+            <StatBlock
+              label="획득 고도"
+              value={stats30d.elevation}
+              icon="trending-up"
+            />
           </View>
         </View>
 
@@ -161,7 +238,7 @@ export default function ProfileScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

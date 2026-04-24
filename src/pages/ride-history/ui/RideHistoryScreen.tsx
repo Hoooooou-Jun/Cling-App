@@ -6,7 +6,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { mockRideHistory } from "@entities/ride";
+import { useRideHistoryStore } from "@features/ride-tracking";
 import { textStyles } from "@shared/constants/font";
 import { rideHistoryListStyles } from "./historyStyles";
 
@@ -21,6 +21,7 @@ function formatSpeed(value: number) {
 export default function RideHistoryListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const rideHistory = useRideHistoryStore((state) => state.history);
 
   return (
     <SafeAreaView
@@ -55,7 +56,7 @@ export default function RideHistoryListScreen() {
         </View>
 
         <View style={rideHistoryListStyles.rideList}>
-          {mockRideHistory.map((ride) => (
+          {rideHistory.map((ride) => (
             <Pressable
               key={ride.id}
               style={({ pressed }) => [

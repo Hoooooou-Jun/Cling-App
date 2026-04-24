@@ -22,12 +22,38 @@ export const homeTabStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  graphPlaceholder: {
-    height: 120,
-    borderRadius: 16,
-    backgroundColor: "#F0F2F5",
-    justifyContent: "center",
+  graphContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    height: 130,
+    paddingTop: 10,
+  },
+  barColumn: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  barTrack: {
+    width: 20,
+    height: 80,
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  barFill: {
+    width: 20,
+    borderRadius: 6,
+    minHeight: 0,
+  },
+  emptyState: {
+    backgroundColor: "white",
+    borderRadius: 22,
+    paddingVertical: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
   },
   mapCard: {
     backgroundColor: "white",

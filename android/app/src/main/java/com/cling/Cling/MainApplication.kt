@@ -1,4 +1,4 @@
-package com.anonymous.Cling
+package com.cling.Cling
 
 import android.app.Application
 import android.content.res.Configuration

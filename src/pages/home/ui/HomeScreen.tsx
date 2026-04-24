@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { mockRideHistory } from "@entities/ride";
+import { useRideHistoryStore } from "@features/ride-tracking";
 import { textStyles } from "@shared/constants/font";
 import FeedTab from "@widgets/feed-tab";
 import HomeTab from "@widgets/home-tab";
@@ -26,7 +26,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>("home");
   const insets = useSafeAreaInsets();
-  const rideHistory = mockRideHistory;
+  const rideHistory = useRideHistoryStore((state) => state.history);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -43,7 +43,7 @@ export default function HomeScreen() {
       default:
         return (
           <HomeTab
-            onStartRide={() => router.push("/ride")}
+            onStartRide={() => router.push("/ride/permissions" as any)}
             onViewWeeklySummary={() => router.push("/ride/weekly-summary")}
             onViewFullHistory={() => router.push("/ride/history")}
             onSelectRide={(rideId) =>

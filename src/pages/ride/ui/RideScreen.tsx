@@ -8,7 +8,7 @@ import {
 } from "react-native-safe-area-context";
 
 import type { TrackRideUseCase } from "@features/ride-tracking";
-import { useRideStore } from "@features/ride-tracking";
+import { useRideHistoryStore, useRideStore } from "@features/ride-tracking";
 import { textStyles } from "@shared/constants/font";
 import { container } from "@shared/di/container";
 import { RideMap } from "@widgets/ride-map";
@@ -83,13 +83,61 @@ export default function RideScreen() {
   };
 
   const handleStop = async () => {
+    // 먼저 결과 데이터를 캡처
+    const state = useRideStore.getState();
+    const resultDistance = formatDistance(distance);
+    const resultSpeed = formatSpeed(averageSpeed);
+    const resultDuration = formatDuration(duration);
+    const distanceKm = distance / 1000;
+    const maxSpeedKmh = (state.maxSpeed ?? 0) * 3.6;
+
+    // 고도 상승량 계산: GPS 좌표의 altitude 변화 합산
+    let elevationGain = 0;
+    const locs = state.locations;
+    for (let i = 1; i < locs.length; i++) {
+      const prev = locs[i - 1].altitude;
+      const curr = locs[i].altitude;
+      if (prev != null && curr != null && curr > prev) {
+        elevationGain += curr - prev;
+      }
+    }
+
+    // 주행 기록을 로컬 히스토리에 저장
+    const now = new Date();
+    const dayNames = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+    const ampm = now.getHours() < 12 ? "오전" : "오후";
+    const hours = now.getHours() % 12 || 12;
+    const dateLabel = `${now.getMonth() + 1}월 ${now.getDate()}일 · ${dayNames[now.getDay()]} ${ampm} ${hours}:${now.getMinutes().toString().padStart(2, "0")}`;
+
+    // 경로 좌표를 저장 (매 5번째 좌표만 저장하여 용량 절약)
+    const routeCoordinates: [number, number][] = locs
+      .filter((_, i) => i % 5 === 0 || i === locs.length - 1)
+      .map((loc) => [loc.longitude, loc.latitude]);
+
+    useRideHistoryStore.getState().addEntry({
+      id: `ride-${Date.now()}`,
+      routeName: "주행 기록",
+      dateLabel,
+      duration: resultDuration,
+      distance: parseFloat(distanceKm.toFixed(1)),
+      averageSpeed: parseFloat(resultSpeed),
+      maxSpeed: parseFloat(maxSpeedKmh.toFixed(1)),
+      elevationGain: Math.round(elevationGain),
+      durationSeconds: duration,
+      timestamp: Date.now(),
+      routeCoordinates,
+    });
+
     await useCase.stopRide();
-    router.push({
+    // 상태 초기화 (다음 주행을 위해)
+    useRideStore.getState().resetRide();
+
+    router.replace({
       pathname: "/ride/result",
       params: {
-        distance: formatDistance(distance),
-        averageSpeed: formatSpeed(averageSpeed),
-        duration: formatDuration(duration),
+        distance: resultDistance,
+        averageSpeed: resultSpeed,
+        duration: resultDuration,
       },
     });
   };
@@ -148,7 +196,7 @@ export default function RideScreen() {
           { paddingBottom: Math.max(insets.bottom, 24) },
         ]}
       >
-        {status === "idle" ? (
+        {status === "idle" || status === "finished" ? (
           <Pressable
             style={[
               rideStyles.controlButton,

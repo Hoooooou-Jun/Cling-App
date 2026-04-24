@@ -21,6 +21,8 @@ export function RideMap() {
   // 현재 위치 좌표 (배열의 마지막)
   const currentLocation =
     locations.length > 0 ? locations[locations.length - 1] : null;
+
+  console.log("현재 좌표", currentLocation);
   const center: [number, number] = currentLocation
     ? [currentLocation.longitude, currentLocation.latitude]
     : DEFAULT_CENTER;
@@ -95,7 +97,6 @@ export function RideMap() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // Android에서 overflow:'hidden' + borderRadius 조합이 GLSurfaceView 렌더링을 막음
     ...(Platform.OS === "ios" ? { borderRadius: 20, overflow: "hidden" } : {}),
   },
   map: {

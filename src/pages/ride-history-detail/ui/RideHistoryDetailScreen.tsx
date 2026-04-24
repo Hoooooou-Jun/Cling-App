@@ -1,13 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { mockRideHistory } from "@entities/ride";
+import { useRideHistoryStore } from "@features/ride-tracking";
+import Mapbox from "@rnmapbox/maps";
+import * as turf from "@turf/turf";
 import { textStyles } from "@shared/constants/font";
 import { rideHistoryDetailStyles } from "./historyStyles";
 
@@ -109,11 +111,13 @@ export default function RideHistoryDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
+  const history = useRideHistoryStore((state) => state.history);
+
   const ride = useMemo(() => {
     if (!id) return undefined;
     const rideId = Array.isArray(id) ? id[0] : id;
-    return mockRideHistory.find((entry) => entry.id === rideId);
-  }, [id]);
+    return history.find((entry) => entry.id === rideId);
+  }, [id, history]);
 
   const rideId = useMemo(() => {
     if (!id) return undefined;
@@ -209,11 +213,99 @@ export default function RideHistoryDetailScreen() {
               value={formatSpeed(ride.averageSpeed)}
             />
             <MetricBox label="주행 시간" value={ride.duration} />
-            <MetricBox label="칼로리" value={`${extras.calories} kcal`} />
-            <MetricBox label="고도 상승" value={`${extras.elevationGain} m`} />
-            <MetricBox label="최고 속도" value={formatSpeed(extras.topSpeed)} />
+            <MetricBox label="고도 상승" value={`${ride.elevationGain ?? 0} m`} />
+            <MetricBox label="최고 속도" value={formatSpeed(ride.maxSpeed ?? 0)} />
           </View>
         </View>
+
+        {/* 주행 경로 지도 */}
+        {ride.routeCoordinates && ride.routeCoordinates.length >= 2 && (
+          <View style={rideHistoryDetailStyles.sectionCard}>
+            <Text style={[textStyles.bodySemibold, { color: "white", marginBottom: 12 }]}>
+              주행 경로
+            </Text>
+            <View style={{
+              height: 240,
+              borderRadius: 14,
+              overflow: Platform.OS === "ios" ? "hidden" : undefined,
+            }}>
+              <Mapbox.MapView
+                style={{ flex: 1 }}
+                styleURL={Mapbox.StyleURL.Dark}
+                zoomEnabled
+                scrollEnabled
+                rotateEnabled={false}
+                pitchEnabled={false}
+                logoEnabled={false}
+                attributionEnabled={false}
+                scaleBarEnabled={false}
+              >
+                <Mapbox.Camera
+                  defaultSettings={{
+                    centerCoordinate: ride.routeCoordinates[Math.floor(ride.routeCoordinates.length / 2)],
+                    zoomLevel: 14,
+                  }}
+                  bounds={{
+                    ne: [
+                      Math.max(...ride.routeCoordinates.map(c => c[0])) + 0.005,
+                      Math.max(...ride.routeCoordinates.map(c => c[1])) + 0.005,
+                    ],
+                    sw: [
+                      Math.min(...ride.routeCoordinates.map(c => c[0])) - 0.005,
+                      Math.min(...ride.routeCoordinates.map(c => c[1])) - 0.005,
+                    ],
+                    paddingTop: 30,
+                    paddingBottom: 30,
+                    paddingLeft: 30,
+                    paddingRight: 30,
+                  }}
+                />
+                <Mapbox.ShapeSource
+                  id="historyRoute"
+                  shape={turf.lineString(ride.routeCoordinates)}
+                >
+                  <Mapbox.LineLayer
+                    id="historyRouteLine"
+                    style={{
+                      lineColor: "#0E52FF",
+                      lineWidth: 4,
+                      lineJoin: "round",
+                      lineCap: "round",
+                    }}
+                  />
+                </Mapbox.ShapeSource>
+                <Mapbox.ShapeSource
+                  id="startPoint"
+                  shape={turf.point(ride.routeCoordinates[0])}
+                >
+                  <Mapbox.CircleLayer
+                    id="startCircle"
+                    style={{ circleRadius: 6, circleColor: "#34C759" }}
+                  />
+                </Mapbox.ShapeSource>
+                <Mapbox.ShapeSource
+                  id="endPoint"
+                  shape={turf.point(ride.routeCoordinates[ride.routeCoordinates.length - 1])}
+                >
+                  <Mapbox.CircleLayer
+                    id="endCircle"
+                    style={{ circleRadius: 6, circleColor: "#FF3B30" }}
+                  />
+                </Mapbox.ShapeSource>
+              </Mapbox.MapView>
+            </View>
+            <View style={{ flexDirection: "row", gap: 16, marginTop: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#34C759" }} />
+                <Text style={[textStyles.caption, { color: "#8FA0C1" }]}>출발</Text>
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#FF3B30" }} />
+                <Text style={[textStyles.caption, { color: "#8FA0C1" }]}>도착</Text>
+              </View>
+            </View>
+          </View>
+        )}
 
         <View style={rideHistoryDetailStyles.sectionCard}>
           <Text style={[textStyles.bodySemibold, { color: "white" }]}>

@@ -95,9 +95,9 @@ packagingOptions {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.Cling'
+    namespace 'com.cling.Cling'
     defaultConfig {
-        applicationId 'com.anonymous.Cling'
+        applicationId 'com.cling.Cling'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
