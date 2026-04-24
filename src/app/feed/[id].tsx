@@ -1,2 +1,2 @@
-import FeedDetailScreen from '@features/feed/screens/detail/FeedDetailScreen';
+import FeedDetailScreen from "@pages/feed-detail";
 export default FeedDetailScreen;

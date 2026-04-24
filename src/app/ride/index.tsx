@@ -1,2 +1,2 @@
-import RideHomeScreen from '@features/ride/screens/index';
-export default RideHomeScreen;
+import RideScreen from "@pages/ride";
+export default RideScreen;

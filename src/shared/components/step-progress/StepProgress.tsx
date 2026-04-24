@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { textStyles } from '@shared/constants/font';
+import { textStyles } from "@shared/constants/font";
+import { StyleSheet, Text, View } from "react-native";
 
 type Props = {
   current: number; // 1-based
@@ -19,7 +19,10 @@ export default function StepProgress({ current, total }: Props) {
         {Array.from({ length: total }).map((_, idx) => {
           const filled = idx < safeCurrent;
           return (
-            <View key={idx} style={[styles.segment, filled ? styles.filled : styles.empty]} />
+            <View
+              key={idx}
+              style={[styles.segment, filled ? styles.filled : styles.empty]}
+            />
           );
         })}
       </View>
@@ -29,10 +32,10 @@ export default function StepProgress({ current, total }: Props) {
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 12 },
-  labelRow: { flexDirection: 'row', justifyContent: 'flex-end' },
-  label: { ...textStyles.caption, color: '#9BA1A6', marginBottom: 6 },
-  container: { flexDirection: 'row', gap: 6 },
+  labelRow: { flexDirection: "row", justifyContent: "flex-end" },
+  label: { ...textStyles.caption, color: "#9BA1A6", marginBottom: 6 },
+  container: { flexDirection: "row", gap: 6 },
   segment: { flex: 1, height: 6, borderRadius: 3 },
-  filled: { backgroundColor: '#11181C' },
-  empty: { backgroundColor: '#E6E6E6' },
+  filled: { backgroundColor: "#11181C" },
+  empty: { backgroundColor: "#E6E6E6" },
 });

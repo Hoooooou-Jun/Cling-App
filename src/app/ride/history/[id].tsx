@@ -1,2 +1,2 @@
-import HistoryDetailScreen from '@features/ride/screens/history/[id]';
-export default HistoryDetailScreen;
+import RideHistoryDetailScreen from "@pages/ride-history-detail";
+export default RideHistoryDetailScreen;

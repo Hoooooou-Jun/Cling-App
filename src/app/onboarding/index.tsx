@@ -1,2 +1,2 @@
-import OnboardingScreen from '@features/onboarding/screens/index';
+import OnboardingScreen from "@pages/onboarding";
 export default OnboardingScreen;

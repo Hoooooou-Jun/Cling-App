@@ -1,2 +1,2 @@
-import StartScreen from '@features/start/screens/StartScreen';
+import StartScreen from "@pages/start";
 export default StartScreen;

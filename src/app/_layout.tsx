@@ -1,10 +1,10 @@
-import 'reflect-metadata';
-import '@shared/di/container';
+import "@shared/di/container";
+import "reflect-metadata";
 
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { Stack } from 'expo-router';
-import { useColorScheme } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { Stack } from "expo-router";
+import { useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function RootLayout() {
   const scheme = useColorScheme();
@@ -14,7 +14,9 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: scheme === 'dark' ? '#000' : '#fff' },
+            contentStyle: {
+              backgroundColor: scheme === "dark" ? "#000" : "#fff",
+            },
           }}
         >
           {/* The Stack will auto-register all routes under app/ */}

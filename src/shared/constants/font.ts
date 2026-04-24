@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, TextStyle } from 'react-native';
+import { Platform, StyleSheet, TextStyle } from "react-native";
 
 export const fontSizes = {
   xs: 12,
@@ -6,9 +6,9 @@ export const fontSizes = {
   md: 16,
   lg: 18,
   xl: 20,
-  '2xl': 24,
-  '3xl': 28,
-  '4xl': 34,
+  "2xl": 24,
+  "3xl": 28,
+  "4xl": 34,
 } as const;
 
 export const lineHeights = {
@@ -18,16 +18,16 @@ export const lineHeights = {
 } as const;
 
 export const fontWeights = {
-  regular: '400' as TextStyle['fontWeight'],
-  medium: '500' as TextStyle['fontWeight'],
-  semibold: '600' as TextStyle['fontWeight'],
-  bold: '700' as TextStyle['fontWeight'],
+  regular: "400" as TextStyle["fontWeight"],
+  medium: "500" as TextStyle["fontWeight"],
+  semibold: "600" as TextStyle["fontWeight"],
+  bold: "700" as TextStyle["fontWeight"],
 } as const;
 
 export const fontFamily = Platform.select({
-  ios: 'System',
-  android: 'System',
-  default: 'System',
+  ios: "System",
+  android: "System",
+  default: "System",
 });
 
 function lh(size: number, ratio: number) {
@@ -37,20 +37,20 @@ function lh(size: number, ratio: number) {
 export const textStyles = StyleSheet.create({
   display: {
     fontFamily,
-    fontSize: fontSizes['4xl'],
-    lineHeight: lh(fontSizes['4xl'], lineHeights.tight),
+    fontSize: fontSizes["4xl"],
+    lineHeight: lh(fontSizes["4xl"], lineHeights.tight),
     fontWeight: fontWeights.bold,
   },
   h1: {
     fontFamily,
-    fontSize: fontSizes['3xl'],
-    lineHeight: lh(fontSizes['3xl'], lineHeights.tight),
+    fontSize: fontSizes["3xl"],
+    lineHeight: lh(fontSizes["3xl"], lineHeights.tight),
     fontWeight: fontWeights.bold,
   },
   h2: {
     fontFamily,
-    fontSize: fontSizes['2xl'],
-    lineHeight: lh(fontSizes['2xl'], lineHeights.normal),
+    fontSize: fontSizes["2xl"],
+    lineHeight: lh(fontSizes["2xl"], lineHeights.normal),
     fontWeight: fontWeights.semibold,
   },
   h3: {
@@ -99,7 +99,10 @@ export const textStyles = StyleSheet.create({
   },
 });
 
-export const ty = (base: keyof typeof textStyles, extra?: TextStyle): TextStyle => ({
+export const ty = (
+  base: keyof typeof textStyles,
+  extra?: TextStyle,
+): TextStyle => ({
   ...textStyles[base],
   ...(extra ?? {}),
 });

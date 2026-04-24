@@ -1,2 +1,2 @@
-import WeeklySummaryScreen from '@features/ride/screens/weekly-summary';
+import WeeklySummaryScreen from "@pages/ride-weekly-summary";
 export default WeeklySummaryScreen;

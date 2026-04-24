@@ -1,2 +1,2 @@
-import RideResultScreen from '@features/ride/screens/result';
+import RideResultScreen from "@pages/ride-result";
 export default RideResultScreen;

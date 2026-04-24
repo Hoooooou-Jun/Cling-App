@@ -3,9 +3,9 @@ import {
   BottomSheetModal,
   BottomSheetView,
   type BottomSheetBackdropProps,
-} from '@gorhom/bottom-sheet';
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Dimensions, StyleSheet } from 'react-native';
+} from "@gorhom/bottom-sheet";
+import React, { useEffect, useMemo, useRef } from "react";
+import { Dimensions, StyleSheet } from "react-native";
 
 type BottomDrawerProps = {
   visible: boolean;
@@ -14,12 +14,20 @@ type BottomDrawerProps = {
   children: React.ReactNode;
 };
 
-export default function BottomDrawer({ visible, onClose, height, children }: BottomDrawerProps) {
+export default function BottomDrawer({
+  visible,
+  onClose,
+  height,
+  children,
+}: BottomDrawerProps) {
   const modalRef = useRef<BottomSheetModal>(null);
-  const screenH = Dimensions.get('window').height;
+  const screenH = Dimensions.get("window").height;
   const drawerH = height ?? Math.round(screenH * 0.6);
   const snapPoints = useMemo(() => {
-    const pct = Math.min(100, Math.max(10, Math.round((drawerH / screenH) * 100)));
+    const pct = Math.min(
+      100,
+      Math.max(10, Math.round((drawerH / screenH) * 100)),
+    );
     return [`${pct}%`];
   }, [drawerH, screenH]);
 
@@ -32,7 +40,12 @@ export default function BottomDrawer({ visible, onClose, height, children }: Bot
   }, [visible]);
 
   const renderBackdrop = (props: BottomSheetBackdropProps) => (
-    <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.35} />
+    <BottomSheetBackdrop
+      {...props}
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.35}
+    />
   );
 
   return (
@@ -52,6 +65,6 @@ export default function BottomDrawer({ visible, onClose, height, children }: Bot
 }
 
 const styles = StyleSheet.create({
-  handle: { backgroundColor: '#E0E0E0' },
+  handle: { backgroundColor: "#E0E0E0" },
   content: { paddingHorizontal: 16, paddingBottom: 16 },
 });
